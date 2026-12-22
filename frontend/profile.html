@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Profile | Scholarship Finder</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="profile">
+  <header><nav id="nav"></nav></header>
+  <main>
+    <div id="message" role="status" hidden></div>
+    <h1>My Profile</h1>
+    <div class="card" style="margin-bottom:16px">
+      <p><strong>Name:</strong> <span id="profileName">—</span></p>
+      <p><strong>Email:</strong> <span id="profileEmail">—</span></p>
+    </div>
+    <form id="form" class="card" novalidate>
+      <h2>Academic &amp; Eligibility Profile</h2>
+      <div class="cols">
+        <div><label for="educationLevel">Current education level</label><select id="educationLevel" name="educationLevel"><option value="UNDERGRADUATE">Undergraduate</option><option value="POSTGRADUATE">Postgraduate</option><option value="DIPLOMA">Diploma</option></select><span class="error-text" data-error="educationLevel"></span></div>
+        <div><label for="course">Course</label><select id="course" name="course"></select><span class="error-text" data-error="course"></span></div>
+        <div><label for="yearOfStudy">Year of study</label><input id="yearOfStudy" name="yearOfStudy" type="number" min="1" max="6"><span class="error-text" data-error="yearOfStudy"></span></div>
+        <div><label for="class12Pct">Class 12 percentage</label><input id="class12Pct" name="class12Pct" type="number" min="0" max="100" step="0.01"><span class="error-text" data-error="class12Pct"></span></div>
+        <div><label for="class12Year">Year you passed Class 12</label><input id="class12Year" name="class12Year" type="number"><span class="error-text" data-error="class12Year"></span></div>
+        <div><label for="familyIncome">Family annual income (Rs)</label><input id="familyIncome" name="familyIncome" type="number" min="0"><span class="error-text" data-error="familyIncome"></span></div>
+        <div><label for="gender">Gender</label><select id="gender" name="gender"><option value="">Any / prefer not to say</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select><span class="error-text" data-error="gender"></span></div>
+        <div><label for="domicileState">Home state</label><select id="domicileState" name="domicileState"></select><span class="error-text" data-error="domicileState"></span></div>
+      </div>
+      <p><label class="inline"><input type="checkbox" name="indianCitizen" id="indianCitizen"> I am an Indian citizen</label><label class="inline"><input type="checkbox" name="regularFulltime" id="regularFulltime"> My course is regular and full-time</label></p>
+      <button>Save profile</button>
+    </form>
+  </main>
+  <script src="js/common.js"></script><script src="js/student.js"></script>
+</body>
+</html>

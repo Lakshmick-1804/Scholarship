@@ -1,0 +1,251 @@
+{
+  "info": {
+    "name": "Scholarship Finder",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "email",
+      "value": "student@gmail.com"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "scholarshipId",
+      "value": "1"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set the CSRF header on requests that change data.",
+          "if (pm.request.method !== 'GET') {",
+          "  const jar = pm.cookies.jar();",
+          "  jar.get(pm.variables.get('baseUrl'), 'XSRF-TOKEN', (err, token) => {",
+          "    if (token) pm.request.headers.upsert({ key: 'X-XSRF-TOKEN', value: token });",
+          "  });",
+          "}",
+          "const d = new Date(); d.setDate(d.getDate() + 5);",
+          "pm.variables.set('testDeadline', d.toISOString().slice(0, 10));"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Get session and CSRF cookie",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/me"
+      }
+    },
+    {
+      "name": "2. Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Test Student\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"confirmPassword\": \"{{password}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Log in",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List scholarships",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/scholarships"
+      }
+    },
+    {
+      "name": "Scholarship details",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/scholarships/{{scholarshipId}}"
+      }
+    },
+    {
+      "name": "Check eligibility (student)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/eligibility/check",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"educationLevel\": \"UNDERGRADUATE\",\n  \"course\": \"B.Sc\",\n  \"yearOfStudy\": 1,\n  \"class12Pct\": 75,\n  \"class12Year\": 2026,\n  \"familyIncome\": 500000,\n  \"indianCitizen\": true,\n  \"regularFulltime\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "Save (student)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/saved/{{scholarshipId}}"
+      }
+    },
+    {
+      "name": "Saved list (student)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/saved"
+      }
+    },
+    {
+      "name": "Remove saved (student)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/saved/{{scholarshipId}}"
+      }
+    },
+    {
+      "name": "Deadlines (student)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/deadlines"
+      }
+    },
+    {
+      "name": "Dashboard (student)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/student/dashboard"
+      }
+    },
+    {
+      "name": "Admin list",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/admin/scholarships"
+      }
+    },
+    {
+      "name": "Admin create",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/admin/scholarships",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Scholarship (demo record)\",\n  \"provider\": \"College Demo\",\n  \"description\": \"Test data for demonstration. Not a real scholarship.\",\n  \"amount\": 1000,\n  \"educationLevel\": \"UNDERGRADUATE\",\n  \"criteriaComplete\": false,\n  \"requiresIndianCitizen\": false,\n  \"requiresRegularFulltime\": false,\n  \"deadline\": \"{{testDeadline}}\",\n  \"applicationUrl\": \"https://example.com/demo\",\n  \"courses\": []\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin update (set scholarshipId to the test record)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/admin/scholarships/{{scholarshipId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Scholarship (demo record)\",\n  \"provider\": \"College Demo\",\n  \"description\": \"Test data for demonstration. Not a real scholarship.\",\n  \"amount\": 2000,\n  \"educationLevel\": \"UNDERGRADUATE\",\n  \"criteriaComplete\": false,\n  \"requiresIndianCitizen\": false,\n  \"requiresRegularFulltime\": false,\n  \"deadline\": \"{{testDeadline}}\",\n  \"applicationUrl\": \"https://example.com/demo\",\n  \"courses\": []\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin delete (set scholarshipId to the test record)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/admin/scholarships/{{scholarshipId}}"
+      }
+    },
+    {
+      "name": "Analytics (admin)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/admin/analytics"
+      }
+    },
+    {
+      "name": "Run reminders (admin)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/admin/reminders/run"
+      }
+    },
+    {
+      "name": "Forgot password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/forgot-password",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Log out",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/api/auth/logout"
+      }
+    }
+  ]
+}

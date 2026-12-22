@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin dashboard | Scholarship Finder</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin-dashboard">
+  <header><nav id="nav"></nav></header>
+  <main>
+    <div id="message" role="status" hidden></div>
+    <div class="side-layout"><aside><a href="admin-dashboard.html" class=active>Dashboard</a><a href="manage-scholarships.html">Manage scholarships</a></aside><section><h1>Admin dashboard</h1><div id="stats" class="grid"></div><div class="row" style="margin-top:16px"><a class="btn" href="manage-scholarships.html">Manage Scholarships</a></div><h2>Registered Users</h2><div id="students" class="table-wrap"></div><h2>Recent Activity / Audit Logs</h2><div id="audit" class="table-wrap"></div><div class="row"><button type="button" id="audit-toggle" class="ghost" hidden>View all</button></div></section></div>
+  </main>
+  <script src="js/common.js"></script><script src="js/admin.js"></script>
+</body>
+</html>

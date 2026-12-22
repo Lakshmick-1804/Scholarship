@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scholarships | Scholarship Finder</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="scholarships">
+  <header><nav id="nav"></nav></header>
+  <main>
+    <div id="message" role="status" hidden></div>
+    <h1>Scholarships</h1><form id="filters" class="filters">
+<input name="q" placeholder="Search name or provider" aria-label="Search">
+<select name="level" aria-label="Education level"><option value="">All levels</option><option value="UNDERGRADUATE">Undergraduate</option><option value="POSTGRADUATE">Postgraduate</option><option value="DIPLOMA">Diploma</option></select>
+<select name="course" id="course" aria-label="Course"><option value="">All courses</option></select>
+<input name="maxIncome" type="number" min="0" placeholder="Your family income (Rs)" aria-label="Your family income">
+<select name="sort" aria-label="Sort by"><option value="deadline">Sort: Deadline</option><option value="amount_desc">Sort: Amount (high to low)</option><option value="amount_asc">Sort: Amount (low to high)</option></select>
+<label class="inline"><input type="checkbox" name="openOnly"> Hide closed</label></form><div id="list" class="grid"></div>
+  </main>
+  <script src="js/common.js"></script><script src="js/scholarships.js"></script>
+</body>
+</html>

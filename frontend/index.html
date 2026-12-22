@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | Scholarship Finder</title>
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="index">
+  <header><nav id="nav"></nav></header>
+  <main>
+    <div id="message" role="status" hidden></div>
+
+    <section class="hero-band">
+      <div class="hero-grid">
+        <div>
+          <h1>Find scholarships you actually qualify for</h1>
+          <p>Browse verified scholarships from MySQL, check your eligibility in seconds, save your top picks, and never miss an application deadline.</p>
+          <form id="home-search-form" class="hero-search" action="scholarships.html" method="get">
+            <input id="home-search-input" name="q" placeholder="Search by scholarship name or provider..." aria-label="Search scholarships">
+            <button type="submit">Search</button>
+          </form>
+          <div class="row">
+            <a class="btn" href="scholarships.html">Explore Scholarships</a>
+            <a class="btn ghost" href="register.html">Get Started Free</a>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <svg viewBox="0 0 320 220" width="100%" height="200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="24" y="24" width="272" height="172" rx="16" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)"/>
+            <path d="M160 52L72 90L160 128L248 90L160 52Z" fill="#60A5FA" fill-opacity="0.9"/>
+            <path d="M106 108V146C106 158 130 168 160 168C190 168 214 158 214 146V108L160 132L106 108Z" fill="#93C5FD" fill-opacity="0.85"/>
+            <circle cx="248" cy="134" r="10" fill="#FBBF24"/>
+            <path d="M248 90V124" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Platform Overview</h2>
+          <p class="muted">Live statistics queried directly from the MySQL database.</p>
+        </div>
+        <div id="home-stats" class="grid"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Featured Scholarships</h2>
+          <p class="muted">Verified opportunities with transparent eligibility rules and official application links.</p>
+        </div>
+        <div id="list" class="grid"></div>
+        <div class="row" style="margin-top:22px">
+          <a class="btn ghost" href="scholarships.html">View all scholarships →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-lavender">
+      <div class="container">
+        <div class="section-head">
+          <h2>How It Works</h2>
+          <p class="muted">Three simple steps from discovery to submission.</p>
+        </div>
+        <div class="grid">
+          <article class="card">
+            <div class="step-num">1</div>
+            <h3>Browse &amp; Filter</h3>
+            <p class="muted">Search scholarships by name, education level, course, or family income limit.</p>
+          </article>
+          <article class="card">
+            <div class="step-num">2</div>
+            <h3>Check Eligibility</h3>
+            <p class="muted">Compare your academic percentage, year, and income against real criteria in MySQL.</p>
+          </article>
+          <article class="card">
+            <div class="step-num">3</div>
+            <h3>Save &amp; Track Deadlines</h3>
+            <p class="muted">Bookmark scholarships to your dashboard and track upcoming closing dates.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="js/common.js"></script><script src="js/scholarships.js"></script>
+</body>
+</html>
