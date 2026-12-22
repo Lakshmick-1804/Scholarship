@@ -101,7 +101,77 @@ function setUpManage() {
   if (page === "manage-scholarships") setUpManage();
   if (page === "admin-dashboard") {
     load($("#stats"), async () => { $("#stats").innerHTML = statCards(await api("/api/admin/analytics")); });
-    load($("#students"), async () => { $("#students").innerHTML = table(await api("/api/admin/students")); });
+    let selectedUserId = null;
+    const loadAwards = async () => {
+      if (!selectedUserId) return;
+      const list = await api(`/api/admin/students/${selectedUserId}/awards`);
+      $("#award-list").innerHTML = list.length ? `<table><tr><th>Scholarship</th><th>Amount</th><th>Date</th><th>Actions</th></tr>` +
+        list.map((a) => `<tr><td>${esc(a.scholarshipName)}</td><td>${money(a.amountReceived)}</td><td>${niceDate(a.receivedDate)}</td><td><button type="button" class="ghost" data-edit-award="${a.id}" data-amt="${a.amountReceived}" data-date="${a.receivedDate || ""}">Edit</button> <button type="button" class="danger" data-del-award="${a.id}">Delete</button></td></tr>`).join("") + "</table>"
+        : '<p class="muted">No awards recorded for this student yet.</p>';
+    };
+    load($("#students"), async () => {
+      const users = await api("/api/admin/students");
+      $("#students").innerHTML = users.length ? `<table><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Awards</th></tr>` +
+        users.map((u) => `<tr><td>${u.id}</td><td>${esc(u.full_name)}</td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td><button type="button" class="ghost" data-awards-user="${u.id}" data-user-name="${esc(u.full_name)}">Manage Awards</button></td></tr>`).join("") + "</table>"
+        : '<p class="muted">No registered users.</p>';
+    });
+    api("/api/admin/scholarships").then((schs) => {
+      const opts = schs.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+      $("#award-scholarship").innerHTML = opts;
+      $("#test-rem-scholarship").innerHTML = opts;
+    }).catch(() => {});
+    $("#test-rem-btn").onclick = async () => {
+      const sid = $("#test-rem-scholarship").value;
+      if (!sid) return;
+      $("#test-rem-btn").disabled = true;
+      try {
+        const r = await api(`/api/admin/reminders/test/${sid}`, "POST");
+        showMessage(
+          r.emailConfigured
+            ? `Test reminder: ${r.eligible} eligible, ${r.sent} sent, ${r.failed} failed.`
+            : "Email is not configured on the server, so nothing was sent.",
+          r.emailConfigured && !r.failed ? "ok" : "error"
+        );
+      } catch (e) { showMessage(e.message); }
+      finally { $("#test-rem-btn").disabled = false; }
+    };
+    $("#students").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-awards-user]");
+      if (!btn) return;
+      selectedUserId = btn.dataset.awardsUser;
+      $("#award-title").textContent = "Manage Awards — " + btn.dataset.userName;
+      $("#award-panel").hidden = false;
+      loadAwards();
+    });
+    onSubmit($("#award-form"), async () => {
+      if (!selectedUserId) return;
+      const fd = new FormData($("#award-form"));
+      await api(`/api/admin/students/${selectedUserId}/awards`, "POST", {
+        scholarshipId: Number(fd.get("scholarshipId")),
+        amountReceived: Number(fd.get("amountReceived")),
+        receivedDate: fd.get("receivedDate") || null
+      });
+      $("#award-form").reset();
+      showMessage("Award recorded.", "ok");
+      loadAwards();
+    });
+    $("#award-list").addEventListener("click", async (e) => {
+      const del = e.target.closest("[data-del-award]");
+      if (del && confirm("Remove this award record?")) {
+        await api(`/api/admin/awards/${del.dataset.delAward}`, "DELETE");
+        showMessage("Award removed.", "ok");
+        loadAwards();
+      }
+      const ed = e.target.closest("[data-edit-award]");
+      if (ed) {
+        const amt = prompt("Enter updated amount received (Rs):", ed.dataset.amt);
+        if (amt === null) return;
+        const dt = prompt("Enter updated date (YYYY-MM-DD, or leave blank):", ed.dataset.date);
+        await api(`/api/admin/awards/${ed.dataset.editAward}`, "PUT", { amountReceived: Number(amt), receivedDate: dt || null });
+        showMessage("Award updated.", "ok");
+        loadAwards();
+      }
+    });
     load($("#audit"), async () => {
       const logs = await api("/api/admin/audit-logs");
       const toggle = $("#audit-toggle");

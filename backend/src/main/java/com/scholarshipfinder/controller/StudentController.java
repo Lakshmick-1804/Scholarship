@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,11 +33,12 @@ public class StudentController {
     private final StudentProfileRepository profiles;
     private final Clock clock;
     private final AuditLogService audit;
+    private final JdbcTemplate jdbc;
 
     public StudentController(ScholarshipService service, ScholarshipRepository scholarships,
                              SavedScholarshipRepository saved, UserRepository users,
                              NotificationRepository notifications, StudentProfileRepository profiles,
-                             Clock clock, AuditLogService audit) {
+                             Clock clock, AuditLogService audit, JdbcTemplate jdbc) {
         this.service = service;
         this.scholarships = scholarships;
         this.saved = saved;
@@ -45,6 +47,7 @@ public class StudentController {
         this.profiles = profiles;
         this.clock = clock;
         this.audit = audit;
+        this.jdbc = jdbc;
     }
 
     @PostMapping("/eligibility/check")
@@ -115,7 +118,9 @@ public class StudentController {
     }
 
     public record Dashboard(long totalScholarships, int savedCount, long closingSoon, long remindersSent,
-                            boolean hasProfile, long matchingCount, List<ScholarshipResponse> upcomingSaved) { }
+                            boolean hasProfile, long matchingCount, List<ScholarshipResponse> upcomingSaved,
+                            long awardsCount, java.math.BigDecimal totalAmountReceived,
+                            List<Map<String, Object>> receivedAwards) { }
 
     @GetMapping("/student/dashboard")
     public Dashboard dashboard(@AuthenticationPrincipal AppUser user) {
@@ -128,8 +133,23 @@ public class StudentController {
         var profile = profiles.findByUserId(user.id());
         long matching = profile.map(p -> service.checkEligibility(toDto(p), user.id()).stream()
                 .filter(r -> r.status() == EligibilityRules.Status.ELIGIBLE).count()).orElse(0L);
+        Map<String, Object> awardAgg = jdbc.queryForMap("""
+            SELECT COUNT(*) AS cnt, COALESCE(SUM(amount_received), 0) AS total
+            FROM scholarship_awards
+            WHERE user_id = ?
+            """, user.id());
+        List<Map<String, Object>> receivedAwards = jdbc.queryForList("""
+            SELECT s.name AS scholarshipName, sa.amount_received AS amountReceived, sa.received_date AS receivedDate
+            FROM scholarship_awards sa
+            INNER JOIN scholarships s ON s.id = sa.scholarship_id
+            WHERE sa.user_id = ?
+            ORDER BY sa.id DESC
+            """, user.id());
+        long awardsCount = ((Number) awardAgg.get("cnt")).longValue();
+        java.math.BigDecimal totalReceived = (java.math.BigDecimal) awardAgg.get("total");
         return new Dashboard(total, mine.size(), upcoming.stream().filter(s -> s.daysLeft() <= 30).count(),
-                notifications.countByUserIdAndStatus(user.id(), "SENT"), profile.isPresent(), matching, upcoming);
+                notifications.countByUserIdAndStatus(user.id(), "SENT"), profile.isPresent(), matching, upcoming,
+                awardsCount, totalReceived, receivedAwards);
     }
 
     private static EligibilityRequest toDto(StudentProfile p) {

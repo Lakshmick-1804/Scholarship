@@ -89,8 +89,14 @@ function setUpEligibility(user) {
       ["Saved", d.savedCount, "saved.html"],
       ["Matching your profile", d.hasProfile ? d.matchingCount : "Not set", d.hasProfile ? "eligibility.html" : "profile.html"],
       ["Closing within 30 days", d.closingSoon, "deadlines.html"],
-      ["Reminders sent", d.remindersSent, "deadlines.html"]
+      ["Reminders sent", d.remindersSent, "deadlines.html"],
+      ["Scholarships received", d.awardsCount ?? 0, "#awards"],
+      ["Total amount received", money(d.totalAmountReceived ?? 0), "#awards"]
     ].map(([label, n, href]) => `<a class="card" href="${href}" style="text-decoration:none;color:inherit"><div class="stat">${esc(n)}</div>${label}</a>`).join("");
+    $("#awards").innerHTML = (d.receivedAwards && d.receivedAwards.length)
+      ? `<table><tr><th>Scholarship</th><th>Amount Received</th><th>Date</th></tr>` +
+        d.receivedAwards.map((a) => `<tr><td>${esc(a.scholarshipName)}</td><td>${money(a.amountReceived)}</td><td>${niceDate(a.receivedDate)}</td></tr>`).join("") + "</table>"
+      : '<p class="muted" style="padding:12px">No scholarship awards recorded yet.</p>';
     list.innerHTML = deadlineTable(d.upcomingSaved);
   });
 })();

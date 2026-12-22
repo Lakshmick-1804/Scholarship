@@ -87,6 +87,19 @@ CREATE TABLE IF NOT EXISTS saved_scholarships (
   FOREIGN KEY (scholarship_id) REFERENCES scholarships(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS scholarship_awards (
+  id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id         BIGINT NOT NULL,
+  scholarship_id  BIGINT NOT NULL,
+  amount_received DECIMAL(12,2) NOT NULL,
+  received_date   DATE NULL,
+  recorded_at     TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT uq_award UNIQUE (user_id, scholarship_id),
+  CONSTRAINT chk_award_amount CHECK (amount_received >= 0),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+  FOREIGN KEY (scholarship_id) REFERENCES scholarships(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS password_resets (
   id         BIGINT AUTO_INCREMENT PRIMARY KEY,
   user_id    BIGINT NOT NULL,

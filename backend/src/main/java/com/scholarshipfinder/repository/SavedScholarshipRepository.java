@@ -10,6 +10,8 @@ public interface SavedScholarshipRepository extends JpaRepository<SavedScholarsh
     List<SavedScholarship> findByUserIdOrderByIdDesc(Long userId);
     Optional<SavedScholarship> findByUserIdAndScholarshipId(Long userId, Long scholarshipId);
 
+    List<SavedScholarship> findByScholarshipId(Long scholarshipId);
+
     /** Saved entries whose deadline falls in the reminder window. */
     List<SavedScholarship> findByScholarshipDeadlineBetween(LocalDate from, LocalDate to);
 }

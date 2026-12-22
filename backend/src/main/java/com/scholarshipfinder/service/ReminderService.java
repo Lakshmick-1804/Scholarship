@@ -14,18 +14,22 @@ import org.springframework.stereotype.Service;
 public class ReminderService {
     private final SavedScholarshipRepository saved;
     private final NotificationRepository notifications;
+    private final ScholarshipRepository scholarships;
     private final MailService mail;
     private final Clock clock;
 
     public ReminderService(SavedScholarshipRepository saved, NotificationRepository notifications,
-                           MailService mail, Clock clock) {
+                           ScholarshipRepository scholarships, MailService mail, Clock clock) {
         this.saved = saved;
         this.notifications = notifications;
+        this.scholarships = scholarships;
         this.mail = mail;
         this.clock = clock;
     }
 
     public record Summary(boolean emailConfigured, int sent, int failed) { }
+
+    public record TestSummary(boolean emailConfigured, int eligible, int sent, int failed) { }
 
     public synchronized Summary sendDueReminders() {
         if (!mail.isConfigured()) return new Summary(false, 0, 0);
@@ -36,7 +40,8 @@ public class ReminderService {
             User user = item.getUser();
             Scholarship s = item.getScholarship();
             long daysLeft = ChronoUnit.DAYS.between(today, s.getDeadline());
-            int bucket = daysLeft <= 1 ? 1 : 7;
+            if (daysLeft <= 0) continue;
+            int bucket = daysLeft == 1 ? 1 : 7;
 
             Notification n = notifications.findByUserIdAndScholarshipIdAndDeadlineAndDaysBefore(
                     user.getId(), s.getId(), s.getDeadline(), bucket).orElse(null);
@@ -64,5 +69,26 @@ public class ReminderService {
             if (ok) sent++; else failed++;
         }
         return new Summary(true, sent, failed);
+    }
+
+    /** Sends a clearly labelled TEST/DEMO reminder to students who saved the given scholarship, without touching notifications. */
+    public TestSummary sendTestReminder(Long scholarshipId) {
+        Scholarship s = scholarships.findById(scholarshipId)
+                .orElseThrow(() -> new com.scholarshipfinder.exception.ApiException(
+                        org.springframework.http.HttpStatus.NOT_FOUND, "Scholarship not found"));
+        if (!mail.isConfigured()) return new TestSummary(false, 0, 0, 0);
+        var entries = saved.findByScholarshipId(scholarshipId);
+        int sent = 0;
+        int failed = 0;
+        for (SavedScholarship item : entries) {
+            User user = item.getUser();
+            String deadlineText = s.getDeadline() == null ? "Unavailable" : s.getDeadline().toString();
+            boolean ok = mail.send(user.getEmail(), "[TEST/DEMO REMINDER] Deadline reminder: " + s.getName(),
+                    "TEST/DEMO REMINDER (not a scheduled reminder)\n\nHello " + user.getFullName()
+                            + ",\n\n\"" + s.getName() + "\" has deadline: " + deadlineText
+                            + ".\nApply here: " + s.getApplicationUrl());
+            if (ok) sent++; else failed++;
+        }
+        return new TestSummary(true, entries.size(), sent, failed);
     }
 }
