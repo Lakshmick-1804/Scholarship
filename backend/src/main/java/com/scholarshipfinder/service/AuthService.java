@@ -84,7 +84,7 @@ public class AuthService {
             resets.save(reset);
 
             // The token sits after '#', so it is never sent to the server in the page request.
-            String link = baseUrl + "/reset-password.html#" + token;
+            String link = baseUrl + "/reset-password.html?token=" + token;
             boolean sent = mail.send(user.getEmail(), "Reset your Scholarship Finder password",
                     "Open this link within 30 minutes to set a new password:\n\n" + link
                             + "\n\nIf you did not ask for this, ignore this email.");
